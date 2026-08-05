@@ -1,0 +1,26 @@
+{
+  "name": "youtube-video-ingest",
+  "version": "0.1.0",
+  "description": "Preserve YouTube captions and ingest source-grounded video knowledge.",
+  "author": {
+    "name": "Jason Lai",
+    "url": "https://github.com/jasonlai"
+  },
+  "repository": "https://github.com/jasonlai/agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "youtube",
+    "transcripts",
+    "knowledge-base"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "YouTube Video Ingest",
+    "shortDescription": "Preserve captions and ingest video knowledge",
+    "longDescription": "Fetch YouTube metadata and captions with provenance, preserve timestamped source snapshots, and update a source-grounded knowledge base.",
+    "developerName": "Jason Lai",
+    "category": "Productivity",
+    "capabilities": [],
+    "defaultPrompt": "Use YouTube Video Ingest to preserve captions and ingest this video into the current knowledge base."
+  }
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "YouTube Video Ingest"
+  short_description: "Preserve captions and ingest video knowledge"
+  default_prompt: "Use $youtube-video-ingest to ingest this YouTube video into the current knowledge base with source-grounded notes."

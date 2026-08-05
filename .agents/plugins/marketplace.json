@@ -1,0 +1,20 @@
+{
+  "name": "jasonlai-agent-skills",
+  "interface": {
+    "displayName": "Jason Lai's Agent Skills"
+  },
+  "plugins": [
+    {
+      "name": "youtube-video-ingest",
+      "source": {
+        "source": "local",
+        "path": "./plugins/youtube-video-ingest"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
