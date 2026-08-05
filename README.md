@@ -13,8 +13,10 @@ Reusable Agent Skills distributed as independently versioned, skill-only Codex p
 Add this repository as a marketplace:
 
 ```bash
-codex plugin marketplace add jasonlai/agent-skills
+codex plugin marketplace add https://github.com/jasonlai/agent-skills.git --ref main
 ```
+
+The Git URL identifies the marketplace source. Codex registers it under the `jasonlai-agent-skills` name declared in `.agents/plugins/marketplace.json`.
 
 Then install individual plugins from **Jason Lai's Agent Skills** in the Plugins Directory. Refresh the marketplace later with:
 
