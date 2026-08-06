@@ -1,6 +1,6 @@
 # Jason Lai's Agent Skills
 
-Reusable Agent Skills distributed as independently versioned, skill-only Codex plugins.
+Reusable Agent Skills distributed as independently versioned, skill-only plugins for Codex and Claude Code.
 
 ## Catalog
 
@@ -24,6 +24,19 @@ Then install individual plugins from **Jason Lai's Agent Skills** in the Plugins
 codex plugin marketplace upgrade jasonlai-agent-skills
 ```
 
+## Install in Claude Code
+
+Add this repository as a marketplace, then install individual plugins:
+
+```text
+/plugin marketplace add https://github.com/jasonlai/agent-skills.git
+/plugin install youtube-video-ingest@jasonlai-agent-skills
+```
+
+The full URL clones over HTTPS. The `jasonlai/agent-skills` shorthand also works, but Claude Code clones GitHub shorthand sources over SSH by default, which fails without a GitHub SSH key.
+
+Refresh the marketplace later with `/plugin marketplace update jasonlai-agent-skills`.
+
 ## Install a standalone skill
 
 Agents that consume the Agent Skills directory format can install a skill directly from its repository subdirectory. For example:
@@ -34,7 +47,19 @@ https://github.com/jasonlai/agent-skills/tree/main/plugins/youtube-video-ingest/
 
 ## Repository layout
 
-Each directory under `plugins/` is independently installable and carries one or more self-contained skills under its own `skills/` directory. `.agents/plugins/marketplace.json` is the Codex marketplace catalog.
+Each directory under `plugins/` is independently installable and carries one or more self-contained skills under its own `skills/` directory.
+
+Every plugin ships one manifest per ecosystem, and the repository root holds one catalog per ecosystem:
+
+```text
+.agents/plugins/marketplace.json          Codex catalog
+.claude-plugin/marketplace.json           Claude Code catalog
+plugins/<plugin>/.codex-plugin/plugin.json
+plugins/<plugin>/.claude-plugin/plugin.json
+plugins/<plugin>/skills/<skill>/SKILL.md
+```
+
+Adding a plugin means creating both manifests and listing it in both catalogs. `scripts/validate_repo.py` enforces that the catalogs match `plugins/` and that the two manifests declare the same version.
 
 ## Validate
 

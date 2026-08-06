@@ -1,0 +1,16 @@
+{
+  "name": "jasonlai-agent-skills",
+  "owner": {
+    "name": "Jason Lai",
+    "url": "https://github.com/jasonlai"
+  },
+  "description": "Reusable Agent Skills packaged as independently versioned, skill-only plugins.",
+  "plugins": [
+    {
+      "name": "youtube-video-ingest",
+      "source": "./plugins/youtube-video-ingest",
+      "description": "Preserve YouTube captions and ingest source-grounded video knowledge.",
+      "category": "Productivity"
+    }
+  ]
+}

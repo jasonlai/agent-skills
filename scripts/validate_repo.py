@@ -60,10 +60,10 @@ def read_skill_name(path: Path, errors: list[str]) -> str | None:
     return name
 
 
-def validate_plugin(plugin_dir: Path, errors: list[str]) -> None:
-    relative = plugin_dir.relative_to(ROOT)
-    manifest_path = plugin_dir / ".codex-plugin" / "plugin.json"
-    manifest = load_json(manifest_path, errors)
+def validate_manifest(path: Path, plugin_dir: Path, errors: list[str]) -> dict[str, object]:
+    """Check the fields both ecosystems share and return the parsed manifest."""
+    relative = path.relative_to(ROOT)
+    manifest = load_json(path, errors)
     name = manifest.get("name")
     if name != plugin_dir.name:
         fail(f"{relative}: manifest name must match the plugin directory", errors)
@@ -72,8 +72,20 @@ def validate_plugin(plugin_dir: Path, errors: list[str]) -> None:
     version = manifest.get("version")
     if not isinstance(version, str) or not SEMVER_RE.fullmatch(version):
         fail(f"{relative}: version must be SemVer", errors)
-    if manifest.get("skills") != "./skills/":
-        fail(f"{relative}: skills must point to ./skills/", errors)
+    return manifest
+
+
+def validate_plugin(plugin_dir: Path, errors: list[str]) -> None:
+    relative = plugin_dir.relative_to(ROOT)
+    codex_path = plugin_dir / ".codex-plugin" / "plugin.json"
+    claude_path = plugin_dir / ".claude-plugin" / "plugin.json"
+    codex = validate_manifest(codex_path, plugin_dir, errors)
+    claude = validate_manifest(claude_path, plugin_dir, errors)
+    if codex.get("version") != claude.get("version"):
+        fail(f"{relative}: Codex and Claude manifest versions must match", errors)
+
+    if codex.get("skills") != "./skills/":
+        fail(f"{codex_path.relative_to(ROOT)}: skills must point to ./skills/", errors)
 
     skills_dir = plugin_dir / "skills"
     skill_dirs = sorted(path.parent for path in skills_dir.glob("*/SKILL.md"))
@@ -107,42 +119,67 @@ def validate_plugin(plugin_dir: Path, errors: list[str]) -> None:
             fail(f"{script.relative_to(ROOT)}: {error}", errors)
 
 
-def validate_marketplace(plugin_names: set[str], errors: list[str]) -> None:
-    path = ROOT / ".agents" / "plugins" / "marketplace.json"
+def marketplace_entries(path: Path, errors: list[str]) -> list[dict[str, object]]:
     marketplace = load_json(path, errors)
     entries = marketplace.get("plugins")
     if not isinstance(entries, list):
         fail(f"{path.relative_to(ROOT)}: plugins must be an array", errors)
-        return
-    listed_names: set[str] = set()
+        return []
+    valid: list[dict[str, object]] = []
     for entry in entries:
-        if not isinstance(entry, dict):
-            fail(f"{path.relative_to(ROOT)}: plugin entry must be an object", errors)
-            continue
-        name = entry.get("name")
-        source = entry.get("source")
-        if not isinstance(name, str) or not isinstance(source, dict):
+        if not isinstance(entry, dict) or not isinstance(entry.get("name"), str):
             fail(f"{path.relative_to(ROOT)}: malformed plugin entry", errors)
             continue
+        valid.append(entry)
+    return valid
+
+
+def validate_codex_marketplace(plugin_names: set[str], errors: list[str]) -> None:
+    path = ROOT / ".agents" / "plugins" / "marketplace.json"
+    relative = path.relative_to(ROOT)
+    listed_names: set[str] = set()
+    for entry in marketplace_entries(path, errors):
+        name = entry["name"]
+        source = entry.get("source")
         listed_names.add(name)
         expected_path = f"./plugins/{name}"
-        if source.get("source") != "local" or source.get("path") != expected_path:
-            fail(f"{path.relative_to(ROOT)}: {name} must use {expected_path}", errors)
+        if not isinstance(source, dict):
+            fail(f"{relative}: {name} source must be an object", errors)
+        elif source.get("source") != "local" or source.get("path") != expected_path:
+            fail(f"{relative}: {name} must use {expected_path}", errors)
     if listed_names != plugin_names:
-        fail(f"{path.relative_to(ROOT)}: catalog does not match plugins/", errors)
+        fail(f"{relative}: catalog does not match plugins/", errors)
+
+
+def validate_claude_marketplace(plugin_names: set[str], errors: list[str]) -> None:
+    path = ROOT / ".claude-plugin" / "marketplace.json"
+    relative = path.relative_to(ROOT)
+    marketplace = load_json(path, errors)
+    owner = marketplace.get("owner")
+    if not isinstance(owner, dict) or not isinstance(owner.get("name"), str):
+        fail(f"{relative}: owner.name is required", errors)
+    listed_names: set[str] = set()
+    for entry in marketplace_entries(path, errors):
+        name = entry["name"]
+        listed_names.add(name)
+        # Claude Code resolves relative sources against the marketplace root.
+        expected_source = f"./plugins/{name}"
+        if entry.get("source") != expected_source:
+            fail(f"{relative}: {name} source must be {expected_source}", errors)
+    if listed_names != plugin_names:
+        fail(f"{relative}: catalog does not match plugins/", errors)
 
 
 def main() -> int:
     errors: list[str] = []
-    plugin_dirs = sorted(
-        path.parent.parent
-        for path in (ROOT / "plugins").glob("*/.codex-plugin/plugin.json")
-    )
+    plugin_dirs = sorted(path for path in (ROOT / "plugins").iterdir() if path.is_dir())
     if not plugin_dirs:
-        fail("plugins/: no plugin manifests found", errors)
+        fail("plugins/: no plugins found", errors)
     for plugin_dir in plugin_dirs:
         validate_plugin(plugin_dir, errors)
-    validate_marketplace({path.name for path in plugin_dirs}, errors)
+    plugin_names = {path.name for path in plugin_dirs}
+    validate_codex_marketplace(plugin_names, errors)
+    validate_claude_marketplace(plugin_names, errors)
     if errors:
         for error in errors:
             print(f"error: {error}", file=sys.stderr)
