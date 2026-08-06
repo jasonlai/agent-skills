@@ -9,6 +9,7 @@
     {
       "name": "youtube-video-ingest",
       "source": "./plugins/youtube-video-ingest",
+      "displayName": "YouTube Video Ingest",
       "description": "Preserve YouTube captions and ingest source-grounded video knowledge.",
       "category": "Productivity"
     }

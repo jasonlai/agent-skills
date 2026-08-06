@@ -17,6 +17,26 @@ NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$")
 ROOT = Path(__file__).resolve().parent.parent
 
+# Codex's plugin.json schema. Claude Code accepts every one of these, so a
+# manifest limited to them loads in both.
+CODEX_MANIFEST_FIELDS = frozenset(
+    {
+        "name",
+        "version",
+        "description",
+        "author",
+        "homepage",
+        "repository",
+        "license",
+        "keywords",
+        "skills",
+        "hooks",
+        "mcpServers",
+        "apps",
+        "interface",
+    }
+)
+
 
 def fail(message: str, errors: list[str]) -> None:
     errors.append(message)
@@ -60,32 +80,39 @@ def read_skill_name(path: Path, errors: list[str]) -> str | None:
     return name
 
 
-def validate_manifest(path: Path, plugin_dir: Path, errors: list[str]) -> dict[str, object]:
-    """Check the fields both ecosystems share and return the parsed manifest."""
-    relative = path.relative_to(ROOT)
-    manifest = load_json(path, errors)
-    name = manifest.get("name")
-    if name != plugin_dir.name:
-        fail(f"{relative}: manifest name must match the plugin directory", errors)
-    if not isinstance(name, str) or not NAME_RE.fullmatch(name):
-        fail(f"{relative}: invalid plugin name", errors)
-    version = manifest.get("version")
-    if not isinstance(version, str) or not SEMVER_RE.fullmatch(version):
-        fail(f"{relative}: version must be SemVer", errors)
-    return manifest
-
-
 def validate_plugin(plugin_dir: Path, errors: list[str]) -> None:
     relative = plugin_dir.relative_to(ROOT)
     codex_path = plugin_dir / ".codex-plugin" / "plugin.json"
     claude_path = plugin_dir / ".claude-plugin" / "plugin.json"
-    codex = validate_manifest(codex_path, plugin_dir, errors)
-    claude = validate_manifest(claude_path, plugin_dir, errors)
-    if codex.get("version") != claude.get("version"):
-        fail(f"{relative}: Codex and Claude manifest versions must match", errors)
 
-    if codex.get("skills") != "./skills/":
-        fail(f"{codex_path.relative_to(ROOT)}: skills must point to ./skills/", errors)
+    # One manifest serves both ecosystems. Codex reads .codex-plugin/ and Claude
+    # Code reads .claude-plugin/, so the latter is a symlink rather than a copy
+    # that can drift. Claude Code preserves symlinks resolving inside the plugin
+    # directory when it caches an installed plugin.
+    if not claude_path.is_symlink() or claude_path.resolve() != codex_path.resolve():
+        fail(f"{claude_path.relative_to(ROOT)}: must symlink to ../.codex-plugin/plugin.json", errors)
+
+    codex_relative = codex_path.relative_to(ROOT)
+    manifest = load_json(codex_path, errors)
+    name = manifest.get("name")
+    if name != plugin_dir.name:
+        fail(f"{codex_relative}: manifest name must match the plugin directory", errors)
+    if not isinstance(name, str) or not NAME_RE.fullmatch(name):
+        fail(f"{codex_relative}: invalid plugin name", errors)
+    version = manifest.get("version")
+    if not isinstance(version, str) or not SEMVER_RE.fullmatch(version):
+        fail(f"{codex_relative}: version must be SemVer", errors)
+    if manifest.get("skills") != "./skills/":
+        fail(f"{codex_relative}: skills must point to ./skills/", errors)
+
+    # Codex rejects unsupported manifest fields, so the shared file is limited to
+    # its schema. Claude Code ignores what it does not recognize, and its own
+    # extras (displayName, agents, dependencies, ...) belong in the marketplace
+    # entry instead. Needing one Claude Code cannot express there means this
+    # plugin has outgrown the symlink and needs two real manifests again.
+    unsupported = sorted(set(manifest) - CODEX_MANIFEST_FIELDS)
+    if unsupported:
+        fail(f"{codex_relative}: Codex rejects unsupported fields: {', '.join(unsupported)}", errors)
 
     skills_dir = plugin_dir / "skills"
     skill_dirs = sorted(path.parent for path in skills_dir.glob("*/SKILL.md"))

@@ -49,17 +49,21 @@ https://github.com/jasonlai/agent-skills/tree/main/plugins/youtube-video-ingest/
 
 Each directory under `plugins/` is independently installable and carries one or more self-contained skills under its own `skills/` directory.
 
-Every plugin ships one manifest per ecosystem, and the repository root holds one catalog per ecosystem:
+The repository root holds one catalog per ecosystem. Each plugin has a single manifest, which both ecosystems read:
 
 ```text
-.agents/plugins/marketplace.json          Codex catalog
-.claude-plugin/marketplace.json           Claude Code catalog
+.agents/plugins/marketplace.json           Codex catalog
+.claude-plugin/marketplace.json            Claude Code catalog
 plugins/<plugin>/.codex-plugin/plugin.json
-plugins/<plugin>/.claude-plugin/plugin.json
+plugins/<plugin>/.claude-plugin/plugin.json → ../.codex-plugin/plugin.json
 plugins/<plugin>/skills/<skill>/SKILL.md
 ```
 
-Adding a plugin means creating both manifests and listing it in both catalogs. `scripts/validate_repo.py` enforces that the catalogs match `plugins/` and that the two manifests declare the same version.
+Adding a plugin means writing one manifest, symlinking it into `.claude-plugin/`, and listing the plugin in both catalogs.
+
+The shared manifest is limited to Codex's schema, because Codex rejects fields it does not recognize while Claude Code ignores them. Claude Code metadata outside that schema, such as `displayName`, goes in its marketplace entry instead. A plugin that needs a Claude Code manifest field with no marketplace-entry equivalent has outgrown the symlink and should carry two real manifests.
+
+`scripts/validate_repo.py` enforces all of this: the catalogs match `plugins/`, the symlink resolves to the Codex manifest, and the manifest declares no field outside Codex's schema.
 
 ## Validate
 

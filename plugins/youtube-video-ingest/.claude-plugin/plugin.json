@@ -1,17 +1,1 @@
-{
-  "name": "youtube-video-ingest",
-  "displayName": "YouTube Video Ingest",
-  "version": "0.1.0",
-  "description": "Preserve YouTube captions and ingest source-grounded video knowledge.",
-  "author": {
-    "name": "Jason Lai",
-    "url": "https://github.com/jasonlai"
-  },
-  "repository": "https://github.com/jasonlai/agent-skills",
-  "license": "MIT",
-  "keywords": [
-    "youtube",
-    "transcripts",
-    "knowledge-base"
-  ]
-}
+../.codex-plugin/plugin.json
