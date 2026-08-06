@@ -123,27 +123,50 @@ def validate_plugin(plugin_dir: Path, errors: list[str]) -> None:
         if skill_name != skill_dir.name:
             fail(f"{skill_dir.relative_to(ROOT)}: skill name must match its directory", errors)
 
-    for script in sorted(plugin_dir.glob("skills/*/scripts/*.py")):
+    validate_scripts(plugin_dir, errors)
+
+
+def validate_scripts(plugin_dir: Path, errors: list[str]) -> None:
+    """Run every skill script through the plugin's own locked environment."""
+    relative = plugin_dir.relative_to(ROOT)
+    scripts = sorted(plugin_dir.glob("skills/*/scripts/*.py"))
+    if not scripts:
+        return
+
+    # Dependencies are declared once per plugin rather than per script, so the
+    # runtime project must exist before any script can resolve.
+    for required in ("pyproject.toml", "uv.lock"):
+        if not (plugin_dir / required).is_file():
+            fail(f"{relative}/{required}: missing; skill scripts need a locked plugin environment", errors)
+            return
+
+    uv = shutil.which("uv")
+    if uv is None:
+        fail(f"{relative}: uv is required to validate skill scripts", errors)
+        return
+
+    for script in scripts:
+        script_relative = script.relative_to(ROOT)
         try:
             source = script.read_text(encoding="utf-8")
             ast.parse(source, filename=str(script))
-            if "# /// script" not in source:
-                fail(f"{script.relative_to(ROOT)}: missing PEP 723 script metadata", errors)
-            lock_path = script.with_suffix(f"{script.suffix}.lock")
-            if not lock_path.is_file():
-                fail(f"{lock_path.relative_to(ROOT)}: missing uv script lock", errors)
-            uv = shutil.which("uv")
-            if uv is None:
-                fail(f"{script.relative_to(ROOT)}: uv is required to validate skill scripts", errors)
-                continue
+        except (OSError, SyntaxError) as error:
+            fail(f"{script_relative}: {error}", errors)
+            continue
+        # PEP 723 metadata would send uv into single-script mode and silently
+        # bypass the plugin lock, so the scripts must not carry any.
+        if "# /// script" in source:
+            fail(f"{script_relative}: remove PEP 723 metadata; the plugin declares dependencies", errors)
+        try:
             subprocess.run(
-                [uv, "run", "--locked", "--script", str(script), "--help"],
+                [uv, "run", "--locked", str(script.relative_to(plugin_dir)), "--help"],
+                cwd=plugin_dir,
                 check=True,
                 capture_output=True,
                 text=True,
             )
-        except (OSError, SyntaxError, subprocess.CalledProcessError) as error:
-            fail(f"{script.relative_to(ROOT)}: {error}", errors)
+        except subprocess.CalledProcessError as error:
+            fail(f"{script_relative}: {error.stderr.strip() or error}", errors)
 
 
 def marketplace_entries(path: Path, errors: list[str]) -> list[dict[str, object]]:

@@ -11,22 +11,24 @@ Preserve the source before synthesizing it. Treat captions as evidence with prov
 
 1. Read the target repository's `AGENTS.md`, root index, ingest contract, and matching templates before writing.
 2. Resolve the canonical video URL and check whether the source is already held. Never overwrite an existing snapshot silently.
-3. Fetch metadata and captions into a scratch directory:
+3. Fetch metadata and captions into a scratch directory. Run every script in this skill from the **plugin root** — the directory holding `pyproject.toml`, three levels above this file — so `uv` resolves the plugin's own locked environment:
 
    ```bash
-   uv run --script scripts/fetch_youtube_source.py "VIDEO_URL" \
+   cd /path/to/youtube-video-ingest
+   uv run --locked skills/youtube-video-ingest/scripts/fetch_youtube_source.py "VIDEO_URL" \
      --output-dir "/tmp/youtube-video-ingest-run" \
      --lang en
    ```
 
-   The script declares and locks `yt-dlp` through PEP 723 metadata. `uv` creates an isolated cached environment without modifying the target repository. Add `--allow-auto` only when manual captions are unavailable and automatic captions are acceptable.
+   The plugin's `pyproject.toml` and `uv.lock` pin `yt-dlp`. `uv` builds an isolated environment inside the plugin directory without touching the target repository. Running from anywhere else resolves the wrong project and creates a stray `.venv` there, so never omit the `cd`. Add `--allow-auto` only when manual captions are unavailable and automatic captions are acceptable.
 4. Inspect the emitted manifest and VTT. Confirm title, channel, publication date, duration, chapters, selected language, and whether captions are manual or automatic.
 5. Copy the VTT unchanged into the repository's raw/source area. Keep the full `info.json` in scratch unless the repository explicitly wants it; it contains bulky, ephemeral extraction data.
 6. Create a compact source record that links the immutable caption snapshot and records provenance. Follow [references/wiki-ingest.md](references/wiki-ingest.md).
 7. Read the relevant transcript sections. For long videos, extract ranges without rewriting the source:
 
    ```bash
-   uv run --script scripts/read_vtt_range.py path/to/captions.vtt \
+   cd /path/to/youtube-video-ingest
+   uv run --locked skills/youtube-video-ingest/scripts/read_vtt_range.py path/to/captions.vtt \
      --start 00:03:02 --end 00:15:00
    ```
 8. Identify important takeaways before editing established synthesis. Attach timestamps to load-bearing claims.
@@ -49,7 +51,7 @@ Preserve the source before synthesizing it. Treat captions as evidence with prov
 - If no captions exist, stop before synthesis unless the user authorizes an audio-transcription workflow. This skill does not invent a transcript.
 - If the URL is a playlist, ingest one explicitly selected video at a time. The fetcher passes `--no-playlist` deliberately.
 - If upstream captions change, create a dated or versioned snapshot and relate it to the earlier copy.
-- If the locked `yt-dlp` version stops working, update and re-lock the script dependency in the skill source, validate it on a real video, and release a new plugin version. Do not mutate an installed plugin or weaken provenance checks to force an output.
+- If the locked `yt-dlp` version stops working, update and re-lock it in the plugin's `pyproject.toml`, validate on a real video, and release a new plugin version. Do not mutate an installed plugin or weaken provenance checks to force an output.
 
 ## Resources
 

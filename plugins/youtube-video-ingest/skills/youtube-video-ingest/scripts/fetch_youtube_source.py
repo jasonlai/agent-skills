@@ -1,10 +1,6 @@
 #!/usr/bin/env python3
-# /// script
-# requires-python = ">=3.11"
-# dependencies = [
-#   "yt-dlp>=2025.7.21",
-# ]
-# ///
+# Dependencies come from the plugin's pyproject.toml and uv.lock, so run this
+# from the plugin root: uv run --locked skills/<skill>/scripts/<script>.py
 """Fetch YouTube metadata and one VTT caption track into a scratch directory."""
 
 from __future__ import annotations

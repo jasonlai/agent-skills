@@ -1,0 +1,13 @@
+# Runtime environment for this plugin's skill scripts. Not published, not
+# installed as a package, and unrelated to the repository's own dev tooling.
+# The version below is inert; the plugin's real version lives in plugin.json.
+[project]
+name = "youtube-video-ingest-runtime"
+version = "0"
+requires-python = ">=3.11"
+dependencies = [
+  "yt-dlp>=2025.7.21",
+]
+
+[tool.uv]
+package = false

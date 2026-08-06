@@ -77,15 +77,19 @@ uv run --locked python scripts/validate_repo.py
 
 The root `pyproject.toml` and `uv.lock` manage repository development tools only. They are not a runtime environment for installed plugins.
 
-Declare each skill script's runtime dependencies with PEP 723 inline metadata and commit its adjacent lockfile:
+A plugin whose skills ship Python scripts declares their dependencies once, in its own `pyproject.toml`, and commits the adjacent `uv.lock`:
 
 ```bash
-uv add --script path/to/script.py dependency-name
-uv lock --script path/to/script.py
-uv run --script path/to/script.py --help
+cd plugins/<plugin>
+uv add yt-dlp
+uv run --locked skills/<skill>/scripts/<script>.py --help
 ```
 
-This keeps a script self-contained when its plugin is installed outside this repository and prevents the host project's Python environment from leaking into the skill.
+Set `package = false` under `[tool.uv]`; the project exists to pin a runtime, not to be built or published. Its `version` is inert — the plugin's real version lives in `plugin.json`.
+
+Scripts must not carry PEP 723 inline metadata. It would put `uv` into single-script mode and silently bypass the plugin lock, so `scripts/validate_repo.py` rejects it.
+
+**Always run these scripts from the plugin root.** `uv` discovers its project from the working directory, so running from elsewhere resolves the wrong environment and leaves a stray `.venv` in whatever repository the agent happens to be in. The skill instructions say this too, and the validator runs every script this way.
 
 ## Release
 

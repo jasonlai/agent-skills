@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
-# /// script
-# requires-python = ">=3.11"
-# dependencies = []
-# ///
+# Standard library only, but run it from the plugin root like the other scripts:
+# uv run --locked skills/<skill>/scripts/<script>.py
 """Print cues overlapping a time range from a WebVTT subtitle file."""
 
 from __future__ import annotations
