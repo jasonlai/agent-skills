@@ -23,7 +23,6 @@ import time
 
 from pathlib import Path
 
-import yaml
 
 
 EXIT_OK = 0
@@ -394,11 +393,76 @@ def use_color() -> bool:
     return "NO_COLOR" not in os.environ and sys.stdout.isatty()
 
 
+# Characters a YAML reader rejects raw, plus the ones it treats as line breaks
+# (NEL, LS, PS) and the byte order mark. JSON leaves these unescaped.
+YAML_UNSAFE = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x84\x86-\x9f\x85  ﻿\ud800-\udfff￾￿]")
+
+
+def yaml_quote(text: str) -> str:
+    """A JSON-encoded string, with what YAML cannot read raw escaped as \\xXX or \\uXXXX."""
+    def escape(match: re.Match[str]) -> str:
+        code = ord(match.group())
+        return f"\\x{code:02x}" if code < 0x100 else f"\\u{code:04x}"
+    return YAML_UNSAFE.sub(escape, json.dumps(text, ensure_ascii=False))
+
+
+def yaml_scalar(value: object) -> str | None:
+    """Plain or quoted scalar text, or None for a non-empty container.
+
+    Every string is written as a JSON-encoded double-quoted scalar, which YAML
+    reads back unchanged, so no string can turn into a bool, number or date.
+    """
+    if value is None:
+        return "null"
+    if value is True:
+        return "true"
+    if value is False:
+        return "false"
+    if isinstance(value, int):
+        return str(value)
+    if isinstance(value, float):
+        text = repr(value)
+        if "e" in text and "." not in text:
+            text = text.replace("e", ".0e", 1)  # YAML 1.1 floats need a dot
+        return text
+    if isinstance(value, str):
+        return yaml_quote(value)
+    if isinstance(value, (dict, list)) and not value:
+        return "{}" if isinstance(value, dict) else "[]"
+    if isinstance(value, (dict, list)):
+        return None
+    raise TypeError(f"cannot write {type(value).__name__} as YAML")
+
+
+def yaml_block(value: dict | list) -> list[str]:
+    """Block-style lines for a non-empty mapping or sequence, keys in insertion order."""
+    lines: list[str] = []
+    items = value.items() if isinstance(value, dict) else ((None, item) for item in value)
+    for key, item in items:
+        lead = f"{json.dumps(str(key), ensure_ascii=False)}:" if isinstance(value, dict) else "-"
+        scalar = yaml_scalar(item)
+        if scalar is not None:
+            lines.append(f"{lead} {scalar}")
+        elif isinstance(value, dict):
+            lines.append(lead)
+            lines.extend("  " + line for line in yaml_block(item))
+        else:
+            nested = yaml_block(item)
+            lines.append(f"- {nested[0]}")
+            lines.extend("  " + line for line in nested[1:])
+    return lines
+
+
+def to_yaml(data: object) -> str:
+    scalar = yaml_scalar(data)
+    return (scalar if scalar is not None else "\n".join(yaml_block(data))) + "\n"  # type: ignore[arg-type]
+
+
 def emit(data: object, fmt: str) -> None:
     if fmt == "json":
         print(json.dumps(data, indent=2))
     elif fmt == "yaml":
-        sys.stdout.write(yaml.safe_dump(data, sort_keys=False, allow_unicode=True))
+        sys.stdout.write(to_yaml(data))
     else:
         raise AssertionError(fmt)
 

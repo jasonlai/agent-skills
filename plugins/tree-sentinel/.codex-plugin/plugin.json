@@ -1,6 +1,6 @@
 {
   "name": "tree-sentinel",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Coordinate worktree agent sessions: gate landing on the base branch behind approval and fast-forward sibling worktrees after it moves.",
   "author": {
     "name": "Jason Lai",
