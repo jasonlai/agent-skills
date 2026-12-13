@@ -59,8 +59,21 @@ The skill is invoked as `/tree-sentinel` with an optional verb (some harnesses n
 | `init` | Run `tree-sentinel init` | Same | Same |
 | `watch` | Open `tree-sentinel watch` in a terminal canvas or panel if the harness has one; otherwise print the command | Same | Same |
 | `poll on` / `off` | Not applicable | Create or remove the scheduled tick, per the adapter, only when the user typed it | Not applicable |
+| `help` (also `--help`, `-h`, `?`) | See "Help" below | Same | Same |
 
 A bare `/tree-sentinel` lands only when this session itself offered to land in its last reply. Anything older or ambiguous falls back to `status`.
+
+### Help
+
+`help`, `--help`, `-h` and `?` are the same verb, and it works the same way in every role. It is read-only: run nothing but `tree-sentinel check -o json` and the harness's session status.
+
+1. Detect the role first, as in "Identify your role first".
+2. Reply briefly, in the user's chat language, with:
+   - the detected role and the base branch (`base.name` from `check`);
+   - every row of the "Chat verbs" table above, read from the table each time rather than from a list kept here, with what it does in the detected role. Mark a verb that does not apply as "not applicable" and name the role that can use it;
+   - the CLI invocation from the plugin root (`uv run --locked skills/tree-sentinel/scripts/tree_sentinel.py <subcommand> --repo <path>`), the six subcommands, read from the list in "Running the CLI", and that each takes `--help`.
+
+If `check` cannot resolve the base branch, say so and still list the verbs.
 
 ## The approval gate
 
