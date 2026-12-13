@@ -1,6 +1,6 @@
 # Jason Lai's Agent Skills
 
-Reusable Agent Skills distributed as independently versioned plugins for Codex and Claude Code, each carrying one or more skills and the scripts they use.
+Reusable Agent Skills distributed as independently versioned plugins for Codex, Claude Code, and DeepSeek Harness, each carrying one or more skills and the scripts they use.
 
 ## Catalog
 
@@ -38,6 +38,16 @@ Add this repository as a marketplace, then install individual plugins:
 The full URL clones over HTTPS. The `jasonlai/agent-skills` shorthand also works, but Claude Code clones GitHub shorthand sources over SSH by default, which fails without a GitHub SSH key.
 
 Refresh the marketplace later with `/plugin marketplace update jasonlai-agent-skills`.
+
+## Install in DeepSeek Harness
+
+DeepSeek Harness discovers skills from disk, so it needs no marketplace entry. Link the skill into a scanned root, for example the user root:
+
+```bash
+ln -sfn "$PWD/plugins/tree-sentinel/skills/tree-sentinel" ~/.dsh/skills/tree-sentinel
+```
+
+DSH watches that root and picks the skill up without a restart. The core procedure and the CLI work as-is; the coordinator layer needs the optional `session_send_message` tool, which ships disabled. See [references/dsh.md](plugins/tree-sentinel/skills/tree-sentinel/references/dsh.md) for the one-line profile patch, the session-id limits, and the standalone fallback.
 
 ## Install a standalone skill
 

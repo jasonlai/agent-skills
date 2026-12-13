@@ -1,6 +1,6 @@
 ---
 name: tree-sentinel
-description: Coordinate long-lived agent sessions that each own a git worktree and branch, gate landing on the base branch behind user approval, and fast-forward sibling worktrees after the base branch moves. Use when the user says sync, sync to main, land, land this, ff to main, fast-forward, worktree status, which worktrees are behind, pin or unpin a worktree, or invokes /tree-sentinel; when a child session is ready to land; when the base branch has moved and other worktrees need syncing; or when a coordinator relays messages to worktree sessions. Works in the GitHub Copilot app, Claude, and Codex.
+description: Coordinate long-lived agent sessions that each own a git worktree and branch, gate landing on the base branch behind user approval, and fast-forward sibling worktrees after the base branch moves. Use when the user says sync, sync to main, land, land this, ff to main, fast-forward, worktree status, which worktrees are behind, pin or unpin a worktree, or invokes /tree-sentinel; when a child session is ready to land; when the base branch has moved and other worktrees need syncing; or when a coordinator relays messages to worktree sessions. Works in the GitHub Copilot app, Claude, Codex, and DeepSeek Harness.
 ---
 
 # Tree Sentinel
@@ -36,7 +36,7 @@ Before landing, syncing, or messaging, decide which session you are from observa
 
 If the signals conflict or are missing, ask the user which role applies instead of guessing. Only the coordinator path has been observed working end to end; treat the child and standalone paths with extra care.
 
-Then read the adapter for your harness: [references/copilot.md](references/copilot.md), [references/claude.md](references/claude.md), or [references/codex.md](references/codex.md). Config keys are in [references/config.md](references/config.md).
+Then read the adapter for your harness: [references/copilot.md](references/copilot.md), [references/claude.md](references/claude.md), [references/codex.md](references/codex.md), or [references/dsh.md](references/dsh.md). Config keys are in [references/config.md](references/config.md).
 
 ## Roles
 

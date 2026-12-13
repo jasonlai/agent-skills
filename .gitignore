@@ -17,3 +17,6 @@ venv/
 # Editor and temporary files
 *.swp
 *~
+
+# Local handoff scratch: working notes kept out of the repository
+.handoff/
