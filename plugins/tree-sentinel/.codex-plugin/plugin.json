@@ -1,0 +1,27 @@
+{
+  "name": "tree-sentinel",
+  "version": "0.1.0",
+  "description": "Coordinate worktree agent sessions: gate landing on the base branch behind approval and fast-forward sibling worktrees after it moves.",
+  "author": {
+    "name": "Jason Lai",
+    "url": "https://github.com/jasonlai"
+  },
+  "repository": "https://github.com/jasonlai/agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "git",
+    "worktree",
+    "multi-session",
+    "coordination"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Tree Sentinel",
+    "shortDescription": "Guard the base branch and sync worktrees",
+    "longDescription": "One coordinator, many long-lived agent sessions, one git worktree and branch per session. Report every worktree's position against the base branch, land only after approval, fast-forward clean behind worktrees through their owning sessions, and pin worktrees that must stay behind.",
+    "developerName": "Jason Lai",
+    "category": "Productivity",
+    "capabilities": [],
+    "defaultPrompt": "Use Tree Sentinel to show which worktrees of this repository are behind the base branch."
+  }
+}

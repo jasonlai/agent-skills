@@ -4,13 +4,20 @@
     "name": "Jason Lai",
     "url": "https://github.com/jasonlai"
   },
-  "description": "Reusable Agent Skills packaged as independently versioned, skill-only plugins.",
+  "description": "Reusable Agent Skills packaged as independently versioned plugins, each carrying one or more skills and the scripts they use.",
   "plugins": [
     {
       "name": "youtube-video-ingest",
       "source": "./plugins/youtube-video-ingest",
       "displayName": "YouTube Video Ingest",
       "description": "Preserve YouTube captions and ingest source-grounded video knowledge.",
+      "category": "Productivity"
+    },
+    {
+      "name": "tree-sentinel",
+      "source": "./plugins/tree-sentinel",
+      "displayName": "Tree Sentinel",
+      "description": "Coordinate worktree agent sessions: gate landing on the base branch behind approval and fast-forward sibling worktrees after it moves.",
       "category": "Productivity"
     }
   ]

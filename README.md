@@ -1,12 +1,13 @@
 # Jason Lai's Agent Skills
 
-Reusable Agent Skills distributed as independently versioned, skill-only plugins for Codex and Claude Code.
+Reusable Agent Skills distributed as independently versioned plugins for Codex and Claude Code, each carrying one or more skills and the scripts they use.
 
 ## Catalog
 
 | Plugin | Skill | Description |
 | --- | --- | --- |
 | `youtube-video-ingest` | `youtube-video-ingest` | Preserve YouTube captions and ingest source-grounded video knowledge. |
+| `tree-sentinel` | `tree-sentinel` | Coordinate worktree agent sessions: gate landing on the base branch behind approval and fast-forward sibling worktrees after it moves. |
 
 ## Install in Codex
 
@@ -31,6 +32,7 @@ Add this repository as a marketplace, then install individual plugins:
 ```text
 /plugin marketplace add https://github.com/jasonlai/agent-skills.git
 /plugin install youtube-video-ingest@jasonlai-agent-skills
+/plugin install tree-sentinel@jasonlai-agent-skills
 ```
 
 The full URL clones over HTTPS. The `jasonlai/agent-skills` shorthand also works, but Claude Code clones GitHub shorthand sources over SSH by default, which fails without a GitHub SSH key.

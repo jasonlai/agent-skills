@@ -1,0 +1,4 @@
+interface:
+  display_name: "Tree Sentinel"
+  short_description: "Guard the base branch and sync worktrees"
+  default_prompt: "Use $tree-sentinel to show which worktrees of this repository are behind the base branch."
